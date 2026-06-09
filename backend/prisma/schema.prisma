@@ -1,0 +1,42 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DOCTOR
+  PATIENT
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      Role     @default(PATIENT)
+  createdAt DateTime @default(now())
+}
+
+model Doctor {
+  id          String      @id @default(cuid())
+  name        String
+  city        String?
+  price       Float
+  bio         String?
+  education   String?
+  createdAt   DateTime    @default(now())
+  specialties Specialty[] @relation("DoctorSpecialties") // Add relation name
+}
+
+model Specialty {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  doctors Doctor[] @relation("DoctorSpecialties") // Must match
+}
